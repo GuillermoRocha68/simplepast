@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&family=Bungee&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-pink: #f472b6;
+        }
+        body {
+            font-family: 'Lexend', sans-serif;
+            background-color: var(--bg-dark);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .bungee { font-family: 'Bungee', cursive; }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem;
+        }
+        .neon-glow:focus {
+            box-shadow: 0 0 15px var(--accent-blue);
+            border-color: var(--accent-blue);
+            outline: none;
+        }
+        .btn-nav {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-nav:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.2);
+        }
+        .scrambled-word {
+            cursor: grab;
+            user-select: none;
+        }
+        .memory-card {
+            aspect-ratio: 1/1;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .memory-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .memory-card.flipped .memory-card-inner {
+            transform: rotateY(180deg);
+        }
+        .memory-card-front, .memory-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.75rem;
+            font-weight: bold;
+            font-size: 0.875rem;
+            padding: 5px;
+            text-align: center;
+        }
+        .memory-card-front { background: #334155; }
+        .memory-card-back {
+            background: var(--accent-blue);
+            color: #0f172a;
+            transform: rotateY(180deg);
+        }
+        .memory-card.matched .memory-card-inner {
+            opacity: 0.5;
+            cursor: default;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="bungee text-4xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-pink-500 mb-4">
+                Mr. Rocha’s English Class
+            </h1>
+            <div class="glass-card p-6 flex flex-col md:flex-row gap-4 items-center justify-center">
+                <input type="text" id="userName" placeholder="Enter your name..." class="bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2 w-full md:w-64 neon-glow">
+                <input type="date" id="workDate" class="bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2 w-full md:w-48 neon-glow text-white">
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main id="appContent">
+            
+            <!-- Section 1: Scrambled Sentences -->
+            <section id="section1" class="glass-card p-6 mb-8">
+                <div class="flex flex-col items-center mb-6">
+                    <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800" alt="Student Studying" class="rounded-2xl w-full max-w-md h-48 object-cover mb-4 border-4 border-blue-500 shadow-lg" onerror="this.src='https://via.placeholder.com/800x400?text=Activity+1'">
+                    <h2 class="bungee text-2xl text-blue-400">Activity 1: Scrambled Day</h2>
+                    <p class="text-slate-400">Drag the words to put William's day in order!</p>
+                </div>
+
+                <div id="sentenceContainer" class="space-y-6">
+                    <!-- Sentences will be injected here -->
+                </div>
+
+                <div class="flex flex-wrap gap-4 mt-8 justify-center">
+                    <button onclick="checkActivity1()" class="btn-nav bg-green-500 text-slate-900 font-bold px-8 py-3 rounded-full">Check Answers</button>
+                    <button onclick="nextSection(2)" class="btn-nav bg-blue-500 text-white font-bold px-8 py-3 rounded-full">Go to Activity 2 ➜</button>
+                </div>
+            </section>
+
+            <!-- Section 2: Memorama -->
+            <section id="section2" class="glass-card p-6 mb-8 hidden">
+                <h2 class="bungee text-2xl text-pink-400 text-center mb-2">Activity 2: Verb Matcher</h2>
+                <p class="text-center text-slate-400 mb-6">Match the Present Tense to the Past Tense!</p>
+                
+                <div id="memoryBoard" class="grid grid-cols-4 md:grid-cols-7 gap-2 md:gap-4 max-w-3xl mx-auto">
+                    <!-- Cards will be injected here -->
+                </div>
+
+                <div class="flex flex-wrap gap-4 mt-8 justify-center">
+                    <button onclick="nextSection(3)" class="btn-nav bg-blue-500 text-white font-bold px-8 py-3 rounded-full">Go to Activity 3 ➜</button>
+                </div>
+            </section>
+
+            <!-- Section 3: Reading -->
+            <section id="section3" class="glass-card p-6 mb-8 hidden">
+                <h2 class="bungee text-2xl text-yellow-400 text-center mb-4">Activity 3: Michael's Yesterday</h2>
+                
+                <div class="bg-slate-800/50 p-6 rounded-xl border-l-4 border-yellow-400 mb-8 leading-relaxed italic text-slate-200">
+                    "Yesterday was a very busy day for me. I woke up early at seven o'clock. First, I had a big breakfast because I was hungry. I ate eggs, toast, and drank orange juice. After breakfast, I walked to the park. I saw my friend David there. We played soccer for two hours. It was very fun! Then, I rode my bicycle back home. In the afternoon, I did my homework. I wrote an essay for my English class. Later, I watched a movie with my sister. We watched a comedy and we laughed a lot. For dinner, my mom made pizza. It was delicious! Before I went to bed, I read a book about space. I was very tired, so I went to sleep at ten o'clock. I had a great day!"
+                </div>
+
+                <div id="readingQuestions" class="space-y-6">
+                    <!-- Questions injected here -->
+                </div>
+
+                <div class="flex flex-wrap gap-4 mt-8 justify-center">
+                    <button onclick="checkActivity3()" class="btn-nav bg-green-500 text-slate-900 font-bold px-8 py-3 rounded-full">Check Answers</button>
+                    <button onclick="nextSection(4)" class="btn-nav bg-blue-500 text-white font-bold px-8 py-3 rounded-full">Go to Activity 4 ➜</button>
+                </div>
+            </section>
+
+            <!-- Section 4: Writing -->
+            <section id="section4" class="glass-card p-6 mb-8 hidden">
+                <h2 class="bungee text-2xl text-purple-400 text-center mb-2">Activity 4: Creative Writing</h2>
+                <p class="text-center text-slate-400 mb-6">Write a complete sentence in the <strong>PAST TENSE</strong> using each verb.</p>
+                
+                <!-- Verb Reference List -->
+                <div class="bg-slate-800/80 p-4 rounded-xl border border-purple-500 mb-8 text-sm">
+                    <h3 class="text-purple-400 font-bold uppercase mb-2 text-center">Verb Reference (Present → Past)</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 text-center">
+                        <div class="bg-slate-900 p-1 rounded">wake up → <b>woke up</b></div>
+                        <div class="bg-slate-900 p-1 rounded">have → <b>had</b></div>
+                        <div class="bg-slate-900 p-1 rounded">walk → <b>walked</b></div>
+                        <div class="bg-slate-900 p-1 rounded">ride → <b>rode</b></div>
+                        <div class="bg-slate-900 p-1 rounded">write → <b>wrote</b></div>
+                        <div class="bg-slate-900 p-1 rounded">read → <b>read</b></div>
+                        <div class="bg-slate-900 p-1 rounded">play → <b>played</b></div>
+                        <div class="bg-slate-900 p-1 rounded">pray → <b>prayed</b></div>
+                        <div class="bg-slate-900 p-1 rounded">go → <b>went</b></div>
+                        <div class="bg-slate-900 p-1 rounded">see → <b>saw</b></div>
+                        <div class="bg-slate-900 p-1 rounded">eat → <b>ate</b></div>
+                        <div class="bg-slate-900 p-1 rounded">do → <b>did</b></div>
+                        <div class="bg-slate-900 p-1 rounded">watch → <b>watched</b></div>
+                    </div>
+                </div>
+
+                <div id="writingPrompts" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Prompts injected here -->
+                </div>
+
+                <div class="mt-12 text-center">
+                    <button id="finalSubmit" onclick="generateFinalReport()" class="btn-nav bg-gradient-to-r from-blue-600 to-purple-600 text-white text-2xl bungee px-12 py-6 rounded-full shadow-2xl hover:scale-105">
+                        SUBMIT WORKSHEET
+                    </button>
+                </div>
+            </section>
+
+            <!-- Final Results -->
+            <div id="resultsScreen" class="glass-card p-8 mb-8 hidden border-4 border-green-500">
+                <h2 class="bungee text-4xl text-green-400 text-center mb-6">Class Report</h2>
+                <div id="reportContent" class="space-y-6"></div>
+                <div class="mt-8 text-center">
+                    <button onclick="window.location.reload()" class="btn-nav bg-slate-700 text-white px-8 py-3 rounded-full">Restart Lesson</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Feedback Toast -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-slate-800 border-2 border-blue-500 p-4 rounded-xl shadow-2xl transform translate-y-20 transition-transform duration-300 pointer-events-none z-50">
+        <p id="toastMessage" class="font-bold text-blue-400"></p>
+    </div>
+
+    <script>
+        const apiKey = ""; // Built-in environment variable usage
+
+        // Activity Data
+        const sentences = [
+            "William woke up at 6:00.",
+            "He had breakfast. He ate toast, cereal, and juice.",
+            "William walked to school.",
+            "William rode his bicycle.",
+            "William wrote in his notebook.",
+            "William read a book in the library.",
+            "He played soccer with his friends.",
+            "He had dinner with his family.",
+            "William prayed before going to bed."
+        ];
+
+        const verbs = [
+            { pres: 'wake up', past: 'woke up' },
+            { pres: 'have', past: 'had' },
+            { pres: 'walk', past: 'walked' },
+            { pres: 'ride', past: 'rode' },
+            { pres: 'write', past: 'wrote' },
+            { pres: 'read', past: 'read' },
+            { pres: 'play', past: 'played' },
+            { pres: 'go', past: 'went' },
+            { pres: 'see', past: 'saw' },
+            { pres: 'eat', past: 'ate' },
+            { pres: 'do', past: 'did' },
+            { pres: 'watch', past: 'watched' },
+            { pres: 'pray', past: 'prayed' }
+        ];
+
+        const readingQuestions = [
+            { q: "What time did Michael wake up?", options: ["6:00", "7:00", "8:00"], correct: 1 },
+            { q: "What did Michael eat for breakfast?", options: ["Pizza", "Cereal", "Eggs and Toast"], correct: 2 },
+            { q: "Who did Michael see at the park?", options: ["William", "His sister", "David"], correct: 2 },
+            { q: "How long did they play soccer?", options: ["One hour", "Two hours", "All day"], correct: 1 },
+            { q: "What did he write in the afternoon?", options: ["An essay", "A book", "A letter"], correct: 0 },
+            { q: "What kind of movie did he watch?", options: ["Action", "Horror", "Comedy"], correct: 2 },
+            { q: "What did Michael's mom make for dinner?", options: ["Pasta", "Pizza", "Burgers"], correct: 1 },
+            { q: "What was Michael's book about?", options: ["Soccer", "Space", "English Class"], correct: 1 }
+        ];
+
+        // State Management
+        let currentSection = 1;
+        let memoryFlipped = [];
+        let memoryMatched = 0;
+
+        // Init Activities
+        window.onload = () => {
+            initScrambled();
+            initMemory();
+            initReading();
+            initWriting();
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.remove('translate-y-20');
+            setTimeout(() => toast.classList.add('translate-y-20'), 3000);
+        }
+
+        function nextSection(num) {
+            document.getElementById(`section${currentSection}`).classList.add('hidden');
+            document.getElementById(`section${num}`).classList.remove('hidden');
+            currentSection = num;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Activity 1 Logic
+        function initScrambled() {
+            const container = document.getElementById('sentenceContainer');
+            sentences.forEach((s, idx) => {
+                const words = s.split(' ');
+                const scrambled = [...words].sort(() => Math.random() - 0.5);
+                
+                const div = document.createElement('div');
+                div.className = 'p-4 bg-slate-800 rounded-xl border border-slate-700';
+                div.innerHTML = `
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-blue-400 font-bold">Sentence ${idx + 1}</span>
+                        <button onclick="speak('${s}')" class="text-xs bg-slate-700 px-2 py-1 rounded hover:bg-slate-600">🔊 Read Correct</button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-3" id="words-${idx}">
+                        ${scrambled.map(w => `<span class="bg-blue-600 px-3 py-1 rounded-lg cursor-move scrambled-word" draggable="true" ondragstart="drag(event)" id="word-${Math.random()}">${w}</span>`).join('')}
+                    </div>
+                    <div class="min-h-[40px] bg-slate-900/50 rounded-lg p-2 border-2 border-dashed border-slate-700 flex flex-wrap gap-2" 
+                         onhover="allowDrop(event)" ondrop="drop(event, ${idx})" ondragover="allowDrop(event)">
+                        <!-- Drop target -->
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        function drop(ev, idx) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const node = document.getElementById(data);
+            if(ev.target.classList.contains('min-h-[40px]') || ev.target.parentElement.classList.contains('min-h-[40px]')){
+                const target = ev.target.classList.contains('min-h-[40px]') ? ev.target : ev.target.parentElement;
+                target.appendChild(node);
+            }
+        }
+
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function checkActivity1() {
+            showToast("Activity 1 progress noted!");
+        }
+
+        // Activity 2 Logic
+        function initMemory() {
+            const board = document.getElementById('memoryBoard');
+            const cards = [];
+            verbs.forEach((v, i) => {
+                cards.push({ text: v.pres, pair: i, type: 'pres' });
+                cards.push({ text: v.past, pair: i, type: 'past' });
+            });
+            cards.sort(() => Math.random() - 0.5);
+
+            cards.forEach((card, idx) => {
+                const el = document.createElement('div');
+                el.className = 'memory-card';
+                el.innerHTML = `
+                    <div class="memory-card-inner" onclick="flipCard(this, ${card.pair}, '${card.text}')">
+                        <div class="memory-card-front">?</div>
+                        <div class="memory-card-back">${card.text}</div>
+                    </div>
+                `;
+                board.appendChild(el);
+            });
+        }
+
+        function flipCard(el, pair, text) {
+            const card = el.parentElement;
+            if (card.classList.contains('flipped') || card.classList.contains('matched') || memoryFlipped.length >= 2) return;
+
+            card.classList.add('flipped');
+            memoryFlipped.push({ el: card, pair });
+
+            if (memoryFlipped.length === 2) {
+                setTimeout(checkMatch, 800);
+            }
+        }
+
+        function checkMatch() {
+            const [c1, c2] = memoryFlipped;
+            if (c1.pair === c2.pair) {
+                c1.el.classList.add('matched');
+                c2.el.classList.add('matched');
+                memoryMatched++;
+                if (memoryMatched === verbs.length) showToast("All verbs matched! Great job!");
+            } else {
+                c1.el.classList.remove('flipped');
+                c2.el.classList.remove('flipped');
+            }
+            memoryFlipped = [];
+        }
+
+        // Activity 3 Logic
+        function initReading() {
+            const container = document.getElementById('readingQuestions');
+            readingQuestions.forEach((q, idx) => {
+                const div = document.createElement('div');
+                div.className = 'p-4 glass-card';
+                div.innerHTML = `
+                    <p class="font-bold mb-3">${idx + 1}. ${q.q}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        ${q.options.map((opt, i) => `
+                            <button onclick="selectOption(${idx}, ${i}, this)" class="q-opt-${idx} bg-slate-700 p-2 rounded-lg hover:bg-blue-600 transition-colors text-left">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function selectOption(qIdx, optIdx, btn) {
+            const btns = document.querySelectorAll(`.q-opt-${qIdx}`);
+            btns.forEach(b => b.classList.remove('bg-blue-500', 'ring-2', 'ring-white'));
+            btn.classList.add('bg-blue-500', 'ring-2', 'ring-white');
+            readingQuestions[qIdx].userAnswer = optIdx;
+        }
+
+        function checkActivity3() {
+            showToast("Checked! Results saved for the final report.");
+        }
+
+        // Activity 4 Logic
+        function initWriting() {
+            const container = document.getElementById('writingPrompts');
+            verbs.forEach(v => {
+                const div = document.createElement('div');
+                div.className = 'flex flex-col gap-2';
+                div.innerHTML = `
+                    <label class="text-sm text-purple-300 font-bold uppercase">Verb: ${v.pres}</label>
+                    <textarea class="bg-slate-800 border-2 border-slate-700 rounded-xl p-3 focus:border-purple-500 transition-all text-white placeholder-slate-500" 
+                              placeholder="Write your sentence here..." 
+                              data-verb="${v.pres}" rows="2"></textarea>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Final Report Generation
+        async function generateFinalReport() {
+            const name = document.getElementById('userName').value || "Student";
+            const date = document.getElementById('workDate').value || "Today";
+            
+            document.getElementById('section4').classList.add('hidden');
+            const resultsScreen = document.getElementById('resultsScreen');
+            const report = document.getElementById('reportContent');
+            resultsScreen.classList.remove('hidden');
+            report.innerHTML = `<div class="text-center py-12"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>Analyzing your work...</div>`;
+
+            // Calculate Activity 3 Score
+            let correct3 = 0;
+            readingQuestions.forEach(q => {
+                if (q.userAnswer === q.correct) correct3++;
+            });
+
+            // Gather Activity 4 Sentences for AI Review
+            const textareas = document.querySelectorAll('#writingPrompts textarea');
+            const studentSentences = Array.from(textareas).map(ta => ({
+                verb: ta.getAttribute('data-verb'),
+                text: ta.value
+            }));
+
+            // Prepare AI Analysis Prompt
+            const prompt = `
+                I am an English Teacher. Review the following student sentences for a level A1 learner.
+                The task was to write sentences in the PAST TENSE using specific verbs.
+                
+                Student: ${name}
+                Sentences:
+                ${studentSentences.map(s => `Verb: ${s.verb} - Student wrote: "${s.text}"`).join('\n')}
+                
+                Please provide a JSON response with:
+                1. "grammarScore": 0-100
+                2. "feedback": A short encouraging paragraph (3 sentences max).
+                3. "corrections": An array of objects {verb: string, original: string, corrected: string, errorType: string}.
+                4. "recommendation": One specific thing to study next.
+            `;
+
+            let aiData = { grammarScore: 0, feedback: "Couldn't reach teacher for live feedback, but you did your best!", corrections: [], recommendation: "Review regular vs irregular past tense verbs." };
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+                const result = await response.json();
+                aiData = JSON.parse(result.candidates[0].content.parts[0].text);
+            } catch (e) {
+                console.error("AI fetch error:", e);
+            }
+
+            // Build Report HTML
+            report.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-6 bg-blue-500/20 rounded-2xl border border-blue-500">
+                        <h3 class="bungee text-xl mb-4">Student Info</h3>
+                        <p><strong>Name:</strong> ${name}</p>
+                        <p><strong>Date:</strong> ${date}</p>
+                    </div>
+                    <div class="p-6 bg-pink-500/20 rounded-2xl border border-pink-500">
+                        <h3 class="bungee text-xl mb-4">Reading Score</h3>
+                        <p class="text-4xl font-bold">${correct3} / ${readingQuestions.length}</p>
+                        <p class="text-sm mt-2">${(correct3/readingQuestions.length * 100).toFixed(0)}% Accuracy</p>
+                    </div>
+                </div>
+
+                <div class="p-6 bg-purple-500/20 rounded-2xl border border-purple-500">
+                    <h3 class="bungee text-xl mb-4">Writing Analysis</h3>
+                    <p class="mb-4 text-slate-200">"${aiData.feedback}"</p>
+                    <div class="space-y-4">
+                        <h4 class="font-bold text-purple-400">Teacher's Corrections:</h4>
+                        ${aiData.corrections.length > 0 ? 
+                            aiData.corrections.map(c => `
+                                <div class="bg-slate-900/50 p-3 rounded-lg border-l-2 border-purple-400">
+                                    <p class="text-xs text-slate-400 uppercase">Verb: ${c.verb}</p>
+                                    <p class="line-through text-red-400 text-sm">${c.original || '(Empty)'}</p>
+                                    <p class="text-green-400 font-bold">${c.corrected}</p>
+                                    <p class="text-[10px] italic">Note: ${c.errorType}</p>
+                                </div>
+                            `).join('') : '<p class="text-slate-400 italic">No specific corrections needed or provided.</p>'
+                        }
+                    </div>
+                </div>
+
+                <div class="p-6 bg-green-500/20 rounded-2xl border border-green-500">
+                    <h3 class="bungee text-xl mb-4">Recommendations</h3>
+                    <p class="text-lg">Next Step: <strong>${aiData.recommendation}</strong></p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
